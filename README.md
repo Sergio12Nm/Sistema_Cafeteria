@@ -10,7 +10,7 @@ Aplicación PHP y MySQL para WampServer. Utiliza las tablas existentes de `cafet
 
 ## Uso
 
-- **Administrador:** puede registrar ventas, consultar productos e historial y utilizar Administración para crear, consultar, editar y eliminar registros de las ocho tablas: categorías, productos, ingredientes, recetas, métodos de pago, ventas, detalles de venta y usuarios. Los registros referenciados por otros no se pueden eliminar hasta resolver esas relaciones. Al editar un usuario, deja la contraseña vacía para conservarla. El administrador no puede desactivar, eliminar ni quitar el rol a su propia cuenta.
+- **Administrador:** puede registrar ventas, consultar productos e historial y utilizar Administración para crear, consultar, editar y eliminar registros de categorías, productos, métodos de pago, ventas, detalles de venta y usuarios. Los registros referenciados por otros no se pueden eliminar hasta resolver esas relaciones. Al editar un usuario, deja la contraseña vacía para conservarla. El administrador no puede desactivar, eliminar ni quitar el rol a su propia cuenta.
 - **Vendedor:** puede registrar ventas y abrir e imprimir el ticket desde el mensaje de confirmación. La impresión usa el diálogo del navegador; el tamaño final depende de la impresora y su configuración.
 - **Reporte por período:** el administrador elige las fechas inicial y final, ambas incluidas. Se muestran el número de ventas, los ingresos, el costo y la ganancia bruta. La ganancia bruta no incluye otros gastos.
 
