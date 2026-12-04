@@ -1,9 +1,11 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Reporte diario';
+// Si no se seleccionó una fecha, se consulta el día actual.
 $date = $_GET['fecha'] ?? date('Y-m-d');
 $valid = is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date);
 if ($valid) {
+    // Verifica que la fecha exista y esté dentro del rango admitido por MySQL.
     $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
     $valid = $parsed && $parsed->format('Y-m-d') === $date && $date >= '1000-01-01' && $date < '9999-12-31';
 }
@@ -12,6 +14,8 @@ if (!$valid) {
     $error = 'Selecciona una fecha válida.';
     $date = date('Y-m-d');
 } else {
+    // Cuenta cada venta una vez y suma los importes históricos de sus detalles.
+    // El intervalo incluye el inicio del día y excluye el inicio del siguiente.
     $stmt = db()->prepare('SELECT COUNT(DISTINCT v.id_venta) AS numero_ventas, COALESCE(SUM(d.cantidad * d.precio_unitario), 0) AS ingresos, COALESCE(SUM(d.cantidad * d.costo_unitario), 0) AS costo FROM ventas v LEFT JOIN detalle_venta d ON d.id_venta = v.id_venta WHERE v.fecha_venta >= ? AND v.fecha_venta < ?');
     $stmt->execute([$date . ' 00:00:00', $parsed->modify('+1 day')->format('Y-m-d') . ' 00:00:00']);
     $report = $stmt->fetch();

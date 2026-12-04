@@ -6,7 +6,9 @@ $errors = [];
 $quantities = [];
 $selectedMethod = '';
 
+// Solo se intenta registrar una venta cuando se envía el formulario por POST.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Comprueba el token de la sesión antes de procesar los datos recibidos.
     $token = $_POST['csrf'] ?? '';
     if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
         $errors[] = 'La sesión del formulario venció. Recarga la página e inténtalo de nuevo.';
@@ -16,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Selecciona un método de pago válido.';
         $selectedMethod = '';
     }
+    // Acepta identificadores válidos y cantidades enteras entre 0 y 10000.
     $input = $_POST['cantidad'] ?? null;
     if (!is_array($input) || count($input) > 1000) {
         $errors[] = 'Las cantidades enviadas no son válidas.';
@@ -26,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Usa cantidades enteras entre 0 y 10000 para cada producto.';
                 break;
             }
+            // Los productos con cantidad cero no forman parte de la venta.
             if ((int) $quantity > 0) {
                 $quantities[(int) $id] = (int) $quantity;
             }
@@ -37,14 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         try {
+            // Cabecera y detalles se confirman juntos; si algo falla se revierten.
             $pdo->beginTransaction();
+            // FOR SHARE mantiene estables las filas consultadas durante la transacción.
             $methodStmt = $pdo->prepare('SELECT id_metodo FROM metodos_pago WHERE id_metodo = ? FOR SHARE');
             $methodStmt->execute([$selectedMethod]);
             if (!$methodStmt->fetch()) {
                 throw new DomainException('El método de pago seleccionado ya no existe.');
             }
             // Los precios y costos se leen de la base dentro de la transacción, nunca del formulario.
-            ksort($quantities);
+            ksort($quantities); // Consulta los productos siempre en el mismo orden.
             $productStmt = $pdo->prepare('SELECT id_producto, precio, costo FROM productos WHERE id_producto = ? FOR SHARE');
             $items = [];
             foreach ($quantities as $id => $quantity) {
@@ -55,9 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $items[] = [$id, $quantity, $product['precio'], $product['costo']];
             }
+            // Primero se guarda la cabecera y se obtiene su ID para los detalles.
             $saleStmt = $pdo->prepare('INSERT INTO ventas (fecha_venta, id_metodo) VALUES (?, ?)');
             $saleStmt->execute([date('Y-m-d H:i:s'), $selectedMethod]);
             $saleId = (int) $pdo->lastInsertId();
+            // Se guardan copias del precio y costo actuales para conservar el historial.
             $detailStmt = $pdo->prepare('INSERT INTO detalle_venta (id_venta, id_producto, cantidad, precio_unitario, costo_unitario) VALUES (?, ?, ?, ?, ?)');
             foreach ($items as [$id, $quantity, $price, $cost]) {
                 $detailStmt->execute([$saleId, $id, $quantity, $price, $cost]);
@@ -67,11 +75,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $totalStmt->execute([$saleId]);
             $total = $totalStmt->fetchColumn();
             $pdo->commit();
+            // Guarda un aviso temporal y redirige para evitar reenviar el formulario al recargar.
             $_SESSION['sale_success'] = ['id' => $saleId, 'total' => $total];
             unset($_SESSION['csrf']);
             header('Location: venta.php');
             exit;
         } catch (Throwable $exception) {
+            // No deja una venta parcialmente registrada si ocurre un error.
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
@@ -79,13 +89,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+// Carga los datos necesarios para mostrar el formulario, incluso si hubo errores.
 $productStmt = $pdo->prepare('SELECT p.id_producto, p.nombre_producto, p.precio, c.nombre_categoria FROM productos p LEFT JOIN categorias c ON c.id_categoria = p.id_categoria ORDER BY c.nombre_categoria, p.nombre_producto');
 $productStmt->execute();
 $products = $productStmt->fetchAll();
 $methodStmt = $pdo->prepare('SELECT id_metodo, nombre_metodo FROM metodos_pago ORDER BY nombre_metodo');
 $methodStmt->execute();
 $methods = $methodStmt->fetchAll();
-$success = $_SESSION['sale_success'] ?? null;
+$success = $_SESSION['sale_success'] ?? null; // El aviso se muestra una sola vez.
 unset($_SESSION['sale_success']);
 require __DIR__ . '/includes/header.php';
 ?>

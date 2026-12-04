@@ -2,11 +2,15 @@
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Historial de ventas';
 $pdo = db();
+// Calcula el total de cada venta con los precios guardados en sus detalles.
+// LEFT JOIN también permite mostrar una venta que no tenga detalles.
 $stmt = $pdo->prepare('SELECT v.id_venta, v.fecha_venta, m.nombre_metodo, COALESCE(SUM(d.cantidad * d.precio_unitario), 0) AS total FROM ventas v JOIN metodos_pago m ON m.id_metodo = v.id_metodo LEFT JOIN detalle_venta d ON d.id_venta = v.id_venta GROUP BY v.id_venta, v.fecha_venta, m.nombre_metodo ORDER BY v.fecha_venta DESC, v.id_venta DESC');
 $stmt->execute();
 $sales = $stmt->fetchAll();
+// Obtiene los productos vendidos; el nombre proviene del catálogo actual.
 $stmt = $pdo->prepare('SELECT d.id_venta, p.nombre_producto, d.cantidad, d.precio_unitario, d.costo_unitario FROM detalle_venta d JOIN productos p ON p.id_producto = d.id_producto ORDER BY d.id_venta DESC, d.id_detalle');
 $stmt->execute();
+// Agrupa las filas por ID para encontrar fácilmente los detalles de cada venta.
 $details = [];
 foreach ($stmt as $detail) {
     $details[$detail['id_venta']][] = $detail;

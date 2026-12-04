@@ -1,3 +1,4 @@
+<?php // Cabecera compartida: cada página puede definir su propio título. ?>
 <?php if (!isset($title)) { $title = 'Coff3lux'; } ?>
 <!doctype html>
 <html lang="es">

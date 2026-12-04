@@ -1,9 +1,10 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Productos';
+// LEFT JOIN conserva en el listado los productos que no tienen categoría asignada.
 $stmt = db()->prepare('SELECT p.nombre_producto, p.descripcion, p.precio, c.nombre_categoria FROM productos p LEFT JOIN categorias c ON c.id_categoria = p.id_categoria ORDER BY c.nombre_categoria, p.nombre_producto');
 $stmt->execute();
-$productos = $stmt->fetchAll();
+$productos = $stmt->fetchAll(); // Cada fila contiene un producto y su categoría.
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-heading"><div><p class="eyebrow">NUESTRO MENÚ</p><h1>Productos</h1><p>Consulta los productos disponibles y sus precios.</p></div><a class="button" href="venta.php">Nueva venta</a></div>

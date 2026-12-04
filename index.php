@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 $title = 'Inicio';
+// La cabecera y el pie se comparten entre todas las páginas.
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="hero">
