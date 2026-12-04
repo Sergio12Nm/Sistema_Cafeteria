@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
+require_admin();
 $title = 'Productos';
 // LEFT JOIN conserva en el listado los productos que no tienen categoría asignada.
 $stmt = db()->prepare('SELECT p.nombre_producto, p.descripcion, p.precio, c.nombre_categoria FROM productos p LEFT JOIN categorias c ON c.id_categoria = p.id_categoria ORDER BY c.nombre_categoria, p.nombre_producto');

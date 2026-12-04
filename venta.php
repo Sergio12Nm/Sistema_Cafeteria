@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
+require_login();
 $title = 'Nueva venta';
 $pdo = db();
 $errors = [];
@@ -101,7 +102,7 @@ unset($_SESSION['sale_success']);
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-heading"><div><p class="eyebrow">PUNTO DE VENTA</p><h1>Nueva venta</h1><p>Indica la cantidad de cada producto y elige cómo se pagará.</p></div></div>
-<?php if ($success): ?><div class="notice success" role="status">Venta #<?= e($success['id']) ?> registrada. Total: <strong><?= money($success['total']) ?></strong>. <a href="historial.php">Ver historial</a></div><?php endif; ?>
+<?php if ($success): ?><div class="notice success" role="status">Venta #<?= e($success['id']) ?> registrada. Total: <strong><?= money($success['total']) ?></strong>. <a class="button button-small" href="ticket.php?id=<?= e($success['id']) ?>">Ver e imprimir ticket</a></div><?php endif; ?>
 <?php if ($errors): ?><div class="notice error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <?php if (!$products || !$methods): ?><div class="notice error">Se necesitan productos y métodos de pago registrados para crear una venta.</div><?php endif; ?>
 <form method="post" id="sale-form">

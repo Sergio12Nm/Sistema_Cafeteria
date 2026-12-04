@@ -11,14 +11,21 @@
 <body>
 <header class="site-header">
     <div class="wrap header-inner">
-        <a class="brand" href="index.php">☕ Coff3lux</a>
+        <a class="brand" href="index.php">Cafetería Coff3lux</a>
+        <?php $navUser = current_user(); ?>
+        <?php if ($navUser): ?>
         <nav aria-label="Navegación principal">
-            <a href="index.php">Inicio</a>
-            <a href="productos.php">Productos</a>
+            <?php if ($navUser['rol'] === 'administrador'): ?>
+            <a href="index.php">Inicio</a><a href="productos.php">Productos</a>
+            <?php endif; ?>
             <a href="venta.php">Nueva venta</a>
-            <a href="historial.php">Historial</a>
-            <a href="reporte.php">Reporte diario</a>
+            <?php if ($navUser['rol'] === 'administrador'): ?>
+            <a href="historial.php">Historial</a><a href="reporte.php">Reporte por período</a><a href="admin.php">Administración</a>
+            <?php endif; ?>
+            <span><?= e($navUser['nombre']) ?> (<?= e($navUser['rol']) ?>)</span>
+            <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><button class="button button-small" type="submit">Salir</button></form>
         </nav>
+        <?php endif; ?>
     </div>
 </header>
 <main class="wrap">

@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
+require_admin();
 $title = 'Historial de ventas';
 $pdo = db();
 // Calcula el total de cada venta con los precios guardados en sus detalles.
@@ -25,6 +26,7 @@ require __DIR__ . '/includes/header.php';
         <?php foreach ($details[$sale['id_venta']] ?? [] as $item): ?><tr><td><?= e($item['nombre_producto']) ?></td><td class="number"><?= e($item['cantidad']) ?></td><td class="number"><?= money($item['precio_unitario']) ?></td><td class="number"><?= money((float) $item['precio_unitario'] * (int) $item['cantidad']) ?></td></tr><?php endforeach; ?>
         <?php if (empty($details[$sale['id_venta']])): ?><tr><td colspan="4">Esta venta no tiene detalles.</td></tr><?php endif; ?>
         </tbody></table></div>
+        <div class="sale-actions"><a class="button button-small" href="ticket.php?id=<?= e($sale['id_venta']) ?>">Ver e imprimir ticket</a></div>
     </details>
 <?php endforeach; ?>
 <?php require __DIR__ . '/includes/footer.php'; ?>
